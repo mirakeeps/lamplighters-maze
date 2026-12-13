@@ -20,6 +20,8 @@ export const PALETTE = {
   goldBright: '#F0CD7E',
 };
 
+// How far the lantern's light reaches, in maze cells: near enough that
+// the fog matters, far enough that a corridor junction can be read whole.
 const LIGHT_RADIUS = 3.4;
 
 export class Renderer {
@@ -71,10 +73,27 @@ export class Renderer {
     this.drawBeam(state, lay);
     this.drawDarkness(state, lay);
     this.drawPlayer(state, lay);
+    this.drawVignette(state);
     this.drawMinimap(state);
     if (state.screen === 'title') this.drawTitle(state);
     if (state.screen === 'levelclear') this.drawLevelClear(state);
     if (state.screen === 'win') this.drawWin(state);
+  }
+
+  // A faint radial vignette over the play field: the centre stays clear,
+  // the corners sink a little deeper into the night, which pushes the eye
+  // toward the lantern and makes the lit maze read as a pool of light.
+  drawVignette(state) {
+    const { ctx } = this;
+    const cx = this.width / 2;
+    const cy = this.height / 2;
+    const inner = Math.min(this.width, this.height) * 0.42;
+    const outer = Math.max(this.width, this.height) * 0.72;
+    const grad = ctx.createRadialGradient(cx, cy, inner, cx, cy, outer);
+    grad.addColorStop(0, 'rgba(10,5,24,0)');
+    grad.addColorStop(1, 'rgba(10,5,24,0.30)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, this.width, this.height);
   }
 
   drawMazeFloor(state, lay) {
@@ -227,16 +246,33 @@ export class Renderer {
     const cx = lay.ox + (maze.exit.x + 0.5) * lay.cell;
     const cy = lay.oy + (maze.exit.y + 0.5) * lay.cell;
     const angle = state.beamAngle;
-    const spread = 0.42;
     const len = Math.max(this.width, this.height);
+    // Soft-edged beam: the wedge is a clip, and inside it a radial gradient
+    // falls off with distance from the lamp, while a second, narrower core
+    // wedge keeps the beam's heart bright. Layering three passes with
+    // widening spread and dropping alpha feathers the angular edges too,
+    // so the sweep reads as light through mist, not a hard triangle.
+    const passes = [
+      { spread: 0.52, alpha: 0.05 },
+      { spread: 0.42, alpha: 0.07 },
+      { spread: 0.26, alpha: 0.09 },
+    ];
     ctx.save();
-    ctx.globalAlpha = state.beamReveal * 0.16;
-    ctx.fillStyle = PALETTE.goldBright;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, len, angle - spread, angle + spread);
-    ctx.closePath();
-    ctx.fill();
+    for (const pass of passes) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, len, angle - pass.spread, angle + pass.spread);
+      ctx.closePath();
+      ctx.save();
+      ctx.clip();
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, len);
+      grad.addColorStop(0, 'rgba(240,205,126,' + (state.beamReveal * pass.alpha * 2.2).toFixed(3) + ')');
+      grad.addColorStop(0.45, 'rgba(240,205,126,' + (state.beamReveal * pass.alpha).toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(240,205,126,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx - len, cy - len, len * 2, len * 2);
+      ctx.restore();
+    }
     ctx.restore();
   }
 

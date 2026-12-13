@@ -96,7 +96,12 @@ function carvePassages(maze, rng) {
   }
 }
 
-function knockLoops(maze, rng, loopCount) {
+// knockLoops — the loop-knocking step, its own named stage of generation.
+// A perfect maze is a tree: exactly one route between any two cells, so a
+// wrong turn is only ever backtracked the same way. Knocking a handful of
+// extra walls through creates loops and alternate routes, which is what
+// makes route choice (and the beam's revealed shortcuts) actually matter.
+export function knockLoops(maze, rng, loopCount) {
   let knocked = 0;
   let guard = 0;
   while (knocked < loopCount && guard < loopCount * 40) {
@@ -113,6 +118,7 @@ function knockLoops(maze, rng, loopCount) {
     there.walls[dir.opposite] = false;
     knocked++;
   }
+  return knocked;
 }
 
 function countOpenWalls(cell) {
