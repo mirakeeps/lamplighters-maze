@@ -1,0 +1,92 @@
+/* style.css — Lamplighter's Maze page and HUD styling.
+   Mira's palette: deep purple ground, lavender, sage, coral, cream, gold. */
+
+:root {
+  --ground: #2a1a4a;
+  --ground-deep: #1b1033;
+  --purple: #5b3e99;
+  --lavender: #c9b8f0;
+  --mist: #ede7fa;
+  --sage: #9caf88;
+  --coral: #f2a08c;
+  --cream: #faf6ef;
+  --gold: #c6a15b;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground-deep);
+  color: var(--cream);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+#shell {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 12px 16px 16px;
+}
+
+#hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  background: var(--ground);
+  border: 2px solid var(--purple);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 17px;
+}
+
+#hud-title {
+  font-size: 21px;
+  font-weight: bold;
+  color: var(--gold);
+  letter-spacing: 0.4px;
+}
+
+#hud-level { color: var(--lavender); font-weight: bold; }
+#hud-time { color: var(--cream); font-variant-numeric: tabular-nums; }
+#hud-steps { color: var(--cream); font-variant-numeric: tabular-nums; }
+#hud-flasks { color: var(--coral); font-weight: bold; }
+#hud-sound { color: var(--mist); font-size: 14px; }
+
+#hud button {
+  background: var(--purple);
+  color: var(--cream);
+  border: 1px solid var(--lavender);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+#hud button:hover { background: var(--gold); color: var(--ground-deep); }
+
+#hud-message {
+  min-height: 24px;
+  margin: 8px 2px 6px;
+  font-size: 17px;
+  color: var(--mist);
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--ground-deep);
+  border: 2px solid var(--purple);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#help {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lavender);
+}

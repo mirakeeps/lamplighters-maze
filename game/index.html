@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamplighter's Maze</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="shell">
+  <header id="hud">
+    <div id="hud-title">Lamplighter's Maze</div>
+    <div id="hud-level">Level 1 · First Light</div>
+    <div id="hud-time">Time 00:00</div>
+    <div id="hud-steps">Steps 0</div>
+    <div id="hud-flasks">Lamp oil 0 / 3</div>
+    <div id="hud-sound">Sound: on (M)</div>
+    <button id="btn-start" type="button">Start</button>
+    <button id="btn-mute" type="button">Mute</button>
+  </header>
+  <p id="hud-message" role="status" aria-live="polite"></p>
+  <canvas id="game" width="960" height="640" aria-label="Lamplighter's Maze: carry a lantern through a dark maze, collect three lamp-oil flasks, and reach the gold lighthouse door"></canvas>
+  <footer id="help">
+    Move: Arrow keys or WASD, hold to keep walking · Click a neighbouring cell to step there ·
+    Collect 3 lamp-oil flasks to unlock the gold lighthouse door · The chart fills as you explore ·
+    The lighthouse beam briefly reveals the whole maze · M mutes
+  </footer>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
