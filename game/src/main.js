@@ -215,6 +215,17 @@ export class Game {
   }
 
   frame(ts) {
+    // Hidden-tab guard: browsers throttle requestAnimationFrame in a
+    // background tab, then hand back one huge timestamp jump on return.
+    // The dt clamp below already stops a teleport, but the run clock is
+    // paused outright while the tab is hidden, so time spent away gifts
+    // neither timer progress nor free lighthouse-beam cycles — the beam
+    // clock only ever advances by real, visible play time.
+    if (typeof document !== 'undefined' && document.hidden) {
+      this.lastTs = ts;
+      requestAnimationFrame((t) => this.frame(t));
+      return;
+    }
     const dt = this.lastTs ? Math.min(0.05, (ts - this.lastTs) / 1000) : 0.016;
     this.lastTs = ts;
     this.update(dt);
